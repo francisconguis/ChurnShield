@@ -29,7 +29,7 @@ from src.schemas import TicketInput
 
 app = typer.Typer(
     name="copilot",
-    help="AI Retention & Churn Co-Pilot CLI — B2B SaaS churn diagnosis, RAG offers & batch ops.",
+    help="ChurnShield CLI — AI Retention & Churn Co-Pilot for B2B SaaS.",
     no_args_is_help=True,
 )
 console = Console()
@@ -124,7 +124,7 @@ def analyze(
         f"Risk: [bold {risk_color}]{a.churn_risk_score}/100[/bold {risk_color}] | "
         f"Urgency: [bold]{a.urgency.upper()}[/bold] | Engine: {badge}"
     )
-    console.print(Panel(header, title="AI Retention & Churn Co-Pilot", border_style="cyan"))
+    console.print(Panel(header, title="ChurnShield — AI Retention Co-Pilot", border_style="cyan"))
 
     if a.escalation_required:
         console.print(
@@ -226,7 +226,7 @@ def stats(
             f"Average Churn Risk: [bold]{s['avg_risk_score']}/100[/bold]\n"
             f"Escalations Flagged: [bold yellow]{s['total_escalations']}[/bold yellow]\n"
             f"Batch Runs Logged: [bold]{s['batch_runs']}[/bold]",
-            title="AI Retention Co-Pilot — SQLite Telemetry",
+            title="ChurnShield — SQLite Telemetry",
             border_style="cyan",
         )
     )
@@ -259,7 +259,7 @@ def digest(
 
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     lines = [
-        f"# Executive Retention & Churn Digest ({today})",
+        f"# ChurnShield Executive Retention Digest ({today})",
         "",
         "## Key Metrics",
         f"- **Unique Tickets Analyzed:** {s['total_unique_tickets']}",

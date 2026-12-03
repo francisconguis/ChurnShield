@@ -124,7 +124,7 @@ def process_inbox_job(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="AI Retention Co-Pilot APScheduler Worker")
+    parser = argparse.ArgumentParser(description="ChurnShield APScheduler Background Worker")
     parser.add_argument("--interval-minutes", type=int, default=15, help="Polling interval in minutes.")
     parser.add_argument("--once", action="store_true", help="Run one cycle immediately and exit.")
     parser.add_argument("--demo", action="store_true", help="Run built-in sample queue when inbox is empty.")

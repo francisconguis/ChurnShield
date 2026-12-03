@@ -1,5 +1,5 @@
 @echo off
-title AI Retention ^& Churn Co-Pilot Dashboard
+title ChurnShield — AI Retention ^& Churn Co-Pilot
 cd /d "%~dp0"
 
 set "PYTHON_EXE=python"
@@ -20,7 +20,7 @@ if errorlevel 1 (
     )
 )
 
-echo Launching AI Retention ^& Churn Co-Pilot Dashboard...
+echo Launching ChurnShield Dashboard...
 "%PYTHON_EXE%" -m streamlit run app.py
 if errorlevel 1 (
     echo.

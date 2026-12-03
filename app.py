@@ -25,7 +25,7 @@ from src.schemas import RetentionAnalysisResult, TicketInput
 load_dotenv()
 
 st.set_page_config(
-    page_title="AI Retention & Churn Co-Pilot",
+    page_title="ChurnShield — AI Retention & Churn Co-Pilot",
     page_icon="🛡️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -207,9 +207,9 @@ def parse_uploaded_tickets(uploaded_file) -> list[TicketInput]:
 
 
 def main() -> None:
-    st.title("🛡️ AI Retention & Churn Co-Pilot")
+    st.title("🛡️ ChurnShield")
     st.caption(
-        "B2B SaaS Churn Diagnosis • Local Hybrid RAG Policy Retrieval • "
+        "AI Retention & Churn Co-Pilot for B2B SaaS • Local Hybrid RAG Policy Retrieval • "
         "SHA-256 SQLite Deduplication • Gemini 2.5 Flash + Zero-Key Fallback"
     )
 

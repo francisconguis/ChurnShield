@@ -1,4 +1,4 @@
-# 🛡️ AI Retention & Churn Co-Pilot
+# 🛡️ ChurnShield — AI Retention & Churn Co-Pilot
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://ai-retention-copilot.streamlit.app/)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
@@ -6,7 +6,7 @@
 
 > **🚀 Live Web App:** **[https://ai-retention-copilot.streamlit.app/](https://ai-retention-copilot.streamlit.app/)** — Try it instantly in your browser with zero setup or API key required.
 
-**AI Retention & Churn Co-Pilot** is a production-ready B2B SaaS retention platform built for retention specialists, Customer Success Managers (CSMs), and support team leads. It diagnoses why customers are threatening to cancel, retrieves approved retention offers and rebuttals from a SaaS policy handbook via local hybrid RAG, generates CRM-ready call/ticket summaries, and batch-processes support queues automatically.
+**ChurnShield** is a production-ready B2B SaaS **AI Retention & Churn Co-Pilot** built for retention specialists, Customer Success Managers (CSMs), and support team leads. It diagnoses why customers are threatening to cancel, retrieves approved retention offers and rebuttals from a SaaS policy handbook via local hybrid RAG, generates CRM-ready call/ticket summaries, and batch-processes support queues automatically.
 
 ---
 
@@ -30,7 +30,7 @@
 
 ---
 
-## 🧭 How to Use the Co-Pilot (Quick Walkthrough)
+## 🧭 How to Use ChurnShield (Quick Walkthrough)
 
 Open **[https://ai-retention-copilot.streamlit.app/](https://ai-retention-copilot.streamlit.app/)** — the dashboard automatically seeds realistic B2B SaaS demo tickets on startup so you can explore right away:
 
