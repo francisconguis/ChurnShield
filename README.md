@@ -12,6 +12,7 @@
 
 ## 💡 Why Use It? (Key Benefits)
 
+- **Bring Your Own Company Playbook & History:** Upload your company's own `.md` or `.txt` policy handbook (refunds, discounts, downgrades, escalation rules) and import past ticket/CRM history (`.csv`/`.json`) directly from the sidebar so ChurnShield adapts instantly to your business.
 - **Save At-Risk Revenue Faster:** Turn raw cancellation emails, chat logs, or call transcripts into structured churn diagnoses, tailored offers, and ready-to-send rebuttal scripts in seconds.
 - **Zero Unauthorized Concessions:** Hard deterministic policy guardrails (`POL-007`) automatically escalate high-MRR accounts (`>= $2,500/mo`), critical risk scores (`>= 85/100`), and legal/chargeback threats — and enforce a strict `25%` discount cap.
 - **Stop Wasting LLM Tokens on Duplicate Tickets:** Normalized **SHA-256 deduplication backed by SQLite** catches forwarded emails, retries, and duplicate queue entries before any LLM call runs.
@@ -23,7 +24,8 @@
 ## ✨ Core Features
 
 - **🎯 Live Ticket Co-Pilot:** Diagnose primary & secondary churn drivers, churn risk score (`0–100`), customer sentiment, urgency, competitor mentions, approved policy offers, agent rebuttal script, and CRM summary.
-- **📚 Local Hybrid RAG Engine:** Lightweight `scikit-learn` TF-IDF + cosine similarity + domain keyword boost over [`data/saas_retention_playbook.md`](data/saas_retention_playbook.md) (`POL-001` through `POL-007`) — zero Torch/C++ dependencies.
+- **📚 Local Hybrid RAG + Custom Playbook Upload:** Lightweight `scikit-learn` TF-IDF + cosine similarity + domain keyword boost over [`data/saas_retention_playbook.md`](data/saas_retention_playbook.md) — or upload your own company's `.md`/`.txt` retention handbook in the sidebar (zero Torch/C++ dependencies).
+- **📥 Company History Import & CRM Export:** Restore prior ChurnShield `.json` exports directly into SQLite or bulk-ingest historical `.csv`/`.json` support tickets, then export CRM-ready summaries anytime.
 - **⚡ Async Concurrent Batch Ingestion:** Process entire CSV/JSON support queues concurrently (`asyncio.Semaphore` + `asyncio.gather`) with real-time SHA-256 deduplication metrics.
 - **📈 Churn Analytics Dashboard:** Interactive Plotly visualizations for MRR at risk, churn drivers, and high-priority escalations.
 - **💻 Multi-Interface Access:** Use the **Streamlit Web Dashboard**, the **Rich + Typer CLI**, or the **APScheduler** background worker for hands-free queue automation.
@@ -34,18 +36,21 @@
 
 Open **[https://ai-retention-copilot.streamlit.app/](https://ai-retention-copilot.streamlit.app/)** — the dashboard automatically seeds realistic B2B SaaS demo tickets on startup so you can explore right away:
 
-1. **Analyze a Single Cancellation Ticket (`🎯 Live Ticket Co-Pilot` tab)**
+1. **Load Your Own Company Policies & History (Optional — Left Sidebar)**
+   - Under **`📂 Company Playbook & History`**, upload your company's `.md` or `.txt` policy document (refunds, discounts, downgrades, SLA rules) so every recommendation and rebuttal cites your actual policies.
+   - Upload a previous ChurnShield `.json` history export or a `.csv`/`.json` of past support tickets and click **`📥 Load History into ChurnShield`** to populate your analytics immediately.
+2. **Analyze a Single Cancellation Ticket (`🎯 Live Ticket Co-Pilot` tab)**
    - Pick a built-in scenario from the dropdown (e.g., *double-charge chargeback threat*, *Mixpanel competitor switch*, *Enterprise SOC2 escalation*) or select **`-- Custom Ticket --`** to paste your own transcript.
    - Click **`🚀 Analyze Churn Risk & Generate Retention Plan`**.
    - Review the **Churn Risk Gauge**, **Escalation Alerts**, **Approved Policy Offers**, **Copy-Ready Rebuttal Script**, **CRM Summary**, and **Retrieved Policy Citations**.
-2. **Test Batch Ingestion & Token Savings (`⚡ Batch Queue & Dedup` tab)**
+3. **Test Batch Ingestion & Token Savings (`⚡ Batch Queue & Dedup` tab)**
    - Click **`⚡ Run Built-In Sample Queue (10 Tickets, 2 Duplicates)`** or upload your own `.csv` / `.json` ticket file.
    - Watch SHA-256 deduplication catch duplicates automatically and track estimated tokens saved in the sidebar.
-3. **Inspect Revenue at Risk (`📈 Churn Analytics` tab)**
+4. **Inspect Revenue at Risk (`📈 Churn Analytics` tab)**
    - Explore **MRR at Risk by Primary Churn Driver**, the **Account Risk Matrix**, and the **Priority Escalation Queue**.
-4. **Search Policies & Export to CRM (`📚 Playbook & History` tab)**
-   - Test policy retrieval queries directly against the handbook and download CRM-ready **CSV** or **JSON** exports.
-5. **Optional — Enable Live Gemini 2.5 Flash**
+5. **Search Policies & Export to CRM (`📚 Playbook & History` tab)**
+   - Test policy retrieval queries directly against the active playbook and download CRM-ready **CSV** or **JSON** exports.
+6. **Optional — Enable Live Gemini 2.5 Flash**
    - In the left sidebar, paste your `GEMINI_API_KEY` and toggle off **Force Zero-Key Offline Fallback** to switch from offline heuristic mode to live Gemini structured outputs.
 
 ---
