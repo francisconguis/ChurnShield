@@ -2,7 +2,7 @@
 
 A production-ready B2B SaaS **AI Retention & Churn Co-Pilot** designed for retention specialists, Customer Success Managers (CSMs), and support team leads. It diagnoses customer churn drivers, retrieves approved retention offers & rebuttals via local hybrid RAG, auto-generates CRM-ready call/ticket summaries, and batch-processes support queues automatically.
 
-Built with the **AI Pulse** production architecture:
+Engineered with a **production-grade AI pipeline architecture**:
 - **Async Concurrent Ingestion** (`asyncio.Semaphore` + `asyncio.gather`) for high-throughput support queue processing.
 - **SHA-256 Deduplication Backed by SQLite** (WAL mode) so forwarded or retried tickets never waste LLM tokens.
 - **Pydantic v2 Structured Enrichment** via `google-genai` (`gemini-2.5-flash`) with a **Zero-Key Offline Heuristic Fallback**.

@@ -1,6 +1,6 @@
 """Async & sync LLM retention analysis pipeline with zero-key heuristic fallback.
 
-Architecture mirrors AI Pulse:
+Production pipeline architecture:
 1. SHA-256 deduplication lookup in SQLite BEFORE spending any LLM tokens.
 2. Local hybrid RAG retrieval over the SaaS retention policy handbook.
 3. Structured Pydantic v2 enrichment via `google-genai` (`gemini-2.5-flash`)
