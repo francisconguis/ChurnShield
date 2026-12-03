@@ -216,7 +216,12 @@ def main() -> None:
     # Sidebar Configuration & Live Telemetry
     with st.sidebar:
         st.header("⚙️ Engine Configuration")
-        env_key = os.getenv("GEMINI_API_KEY", "").strip()
+        secret_key = ""
+        try:
+            secret_key = str(st.secrets.get("GEMINI_API_KEY", "")).strip()
+        except Exception:
+            secret_key = ""
+        env_key = os.getenv("GEMINI_API_KEY", "").strip() or secret_key
         api_key = st.text_input(
             "Gemini API Key (optional)",
             value=env_key,
@@ -240,6 +245,19 @@ def main() -> None:
             model_name=model_name,
         )
 
+        # Auto-seed demo queue once on cold start (e.g., Streamlit Community Cloud)
+        # so visitors immediately see live churn analytics & dedup telemetry.
+        if (
+            not st.session_state.get("db_manually_reset", False)
+            and copilot.db.get_stats()["total_unique_tickets"] == 0
+        ):
+            asyncio.run(
+                copilot.analyze_batch_async(
+                    get_batch_queue_with_duplicates(),
+                    source="auto_seed_demo",
+                )
+            )
+
         if copilot.is_gemini_active:
             st.success(f"🟢 Gemini Live ({model_name})")
         else:
@@ -260,6 +278,7 @@ def main() -> None:
         st.divider()
         if st.button("🗑️ Reset Local SQLite DB", use_container_width=True):
             copilot.db.clear_all()
+            st.session_state["db_manually_reset"] = True
             st.toast("Local SQLite database cleared.", icon="🧹")
             st.rerun()
 
