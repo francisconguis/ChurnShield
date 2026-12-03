@@ -1,33 +1,71 @@
 # 🛡️ AI Retention & Churn Co-Pilot
 
-A production-ready B2B SaaS **AI Retention & Churn Co-Pilot** designed for retention specialists, Customer Success Managers (CSMs), and support team leads. It diagnoses customer churn drivers, retrieves approved retention offers & rebuttals via local hybrid RAG, auto-generates CRM-ready call/ticket summaries, and batch-processes support queues automatically.
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://ai-retention-copilot.streamlit.app/)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
+[![Pydantic v2](https://img.shields.io/badge/Pydantic-v2-E92063.svg)](https://docs.pydantic.dev/)
 
-Engineered with a **production-grade AI pipeline architecture**:
-- **Async Concurrent Ingestion** (`asyncio.Semaphore` + `asyncio.gather`) for high-throughput support queue processing.
-- **SHA-256 Deduplication Backed by SQLite** (WAL mode) so forwarded or retried tickets never waste LLM tokens.
-- **Pydantic v2 Structured Enrichment** via `google-genai` (`gemini-2.5-flash`) with a **Zero-Key Offline Heuristic Fallback**.
-- **Deterministic Policy Guardrails** enforcing high-MRR escalation (`>= $2,500`), legal/chargeback escalation, and a hard `25%` discount cap.
-- **Lightweight Local Hybrid RAG** (`scikit-learn` TF-IDF + cosine similarity + domain keyword boost) over a Markdown SaaS Policy Handbook — zero Torch/C++ dependencies, deploys cleanly on Streamlit Community Cloud.
-- **Multi-Interface Access:** Streamlit + Plotly Web Dashboard, Rich + Typer CLI, and APScheduler background worker.
+> **🚀 Live Web App:** **[https://ai-retention-copilot.streamlit.app/](https://ai-retention-copilot.streamlit.app/)** — Try it instantly in your browser with zero setup or API key required.
+
+**AI Retention & Churn Co-Pilot** is a production-ready B2B SaaS retention platform built for retention specialists, Customer Success Managers (CSMs), and support team leads. It diagnoses why customers are threatening to cancel, retrieves approved retention offers and rebuttals from a SaaS policy handbook via local hybrid RAG, generates CRM-ready call/ticket summaries, and batch-processes support queues automatically.
+
+---
+
+## 💡 Why Use It? (Key Benefits)
+
+- **Save At-Risk Revenue Faster:** Turn raw cancellation emails, chat logs, or call transcripts into structured churn diagnoses, tailored offers, and ready-to-send rebuttal scripts in seconds.
+- **Zero Unauthorized Concessions:** Hard deterministic policy guardrails (`POL-007`) automatically escalate high-MRR accounts (`>= $2,500/mo`), critical risk scores (`>= 85/100`), and legal/chargeback threats — and enforce a strict `25%` discount cap.
+- **Stop Wasting LLM Tokens on Duplicate Tickets:** Normalized **SHA-256 deduplication backed by SQLite** catches forwarded emails, retries, and duplicate queue entries before any LLM call runs.
+- **Works Everywhere with Zero API Cost:** Ships with a **Zero-Key Offline Heuristic Fallback** grounded in the same RAG policy handbook, plus optional one-click **Gemini 2.5 Flash** (`google-genai`) structured outputs.
+- **Executive Visibility Out of the Box:** Interactive Plotly charts highlight MRR at risk by churn driver, account risk matrices, and a prioritized escalation queue ready for CSV/JSON CRM export.
+
+---
+
+## ✨ Core Features
+
+- **🎯 Live Ticket Co-Pilot:** Diagnose primary & secondary churn drivers, churn risk score (`0–100`), customer sentiment, urgency, competitor mentions, approved policy offers, agent rebuttal script, and CRM summary.
+- **📚 Local Hybrid RAG Engine:** Lightweight `scikit-learn` TF-IDF + cosine similarity + domain keyword boost over [`data/saas_retention_playbook.md`](data/saas_retention_playbook.md) (`POL-001` through `POL-007`) — zero Torch/C++ dependencies.
+- **⚡ Async Concurrent Batch Ingestion:** Process entire CSV/JSON support queues concurrently (`asyncio.Semaphore` + `asyncio.gather`) with real-time SHA-256 deduplication metrics.
+- **📈 Churn Analytics Dashboard:** Interactive Plotly visualizations for MRR at risk, churn drivers, and high-priority escalations.
+- **💻 Multi-Interface Access:** Use the **Streamlit Web Dashboard**, the **Rich + Typer CLI**, or the **APScheduler** background worker for hands-free queue automation.
+
+---
+
+## 🧭 How to Use the Co-Pilot (Quick Walkthrough)
+
+Open **[https://ai-retention-copilot.streamlit.app/](https://ai-retention-copilot.streamlit.app/)** — the dashboard automatically seeds realistic B2B SaaS demo tickets on startup so you can explore right away:
+
+1. **Analyze a Single Cancellation Ticket (`🎯 Live Ticket Co-Pilot` tab)**
+   - Pick a built-in scenario from the dropdown (e.g., *double-charge chargeback threat*, *Mixpanel competitor switch*, *Enterprise SOC2 escalation*) or select **`-- Custom Ticket --`** to paste your own transcript.
+   - Click **`🚀 Analyze Churn Risk & Generate Retention Plan`**.
+   - Review the **Churn Risk Gauge**, **Escalation Alerts**, **Approved Policy Offers**, **Copy-Ready Rebuttal Script**, **CRM Summary**, and **Retrieved Policy Citations**.
+2. **Test Batch Ingestion & Token Savings (`⚡ Batch Queue & Dedup` tab)**
+   - Click **`⚡ Run Built-In Sample Queue (10 Tickets, 2 Duplicates)`** or upload your own `.csv` / `.json` ticket file.
+   - Watch SHA-256 deduplication catch duplicates automatically and track estimated tokens saved in the sidebar.
+3. **Inspect Revenue at Risk (`📈 Churn Analytics` tab)**
+   - Explore **MRR at Risk by Primary Churn Driver**, the **Account Risk Matrix**, and the **Priority Escalation Queue**.
+4. **Search Policies & Export to CRM (`📚 Playbook & History` tab)**
+   - Test policy retrieval queries directly against the handbook and download CRM-ready **CSV** or **JSON** exports.
+5. **Optional — Enable Live Gemini 2.5 Flash**
+   - In the left sidebar, paste your `GEMINI_API_KEY` and toggle off **Force Zero-Key Offline Fallback** to switch from offline heuristic mode to live Gemini structured outputs.
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-├── app.py                          # Main Streamlit Web Dashboard + Plotly Analytics
+├── app.py                          # Streamlit Web Dashboard + Plotly Analytics
 ├── cli.py                          # Rich + Typer CLI (analyze, batch, stats, digest, export)
 ├── scheduler.py                    # APScheduler background worker for automated queue processing
-├── launch_dashboard.bat            # One-click Windows launcher for Streamlit dashboard
+├── launch_dashboard.bat            # One-click Windows launcher for local dashboard
 ├── src/
 │   ├── __init__.py
 │   ├── schemas.py                  # Pydantic v2 models for structured LLM outputs, RAG chunks & CRM logs
-│   ├── database.py                 # SQLite persistence + SHA-256 ticket deduplication layer
+│   ├── database.py                 # SQLite (WAL) persistence + SHA-256 ticket deduplication layer
 │   ├── rag_engine.py               # Policy handbook parser, chunker, and hybrid TF-IDF retriever
-│   ├── copilot.py                  # Async & sync LLM pipeline + zero-key heuristic fallback + guardrails
+│   ├── copilot.py                  # Async & sync Gemini pipeline + zero-key heuristic fallback + guardrails
 │   └── sample_data.py              # Realistic B2B SaaS cancellation transcripts & batch queue dataset
 ├── data/
-│   └── saas_retention_playbook.md  # Realistic B2B SaaS retention & billing policy handbook (POL-001..POL-007)
+│   └── saas_retention_playbook.md  # B2B SaaS retention & billing policy handbook (POL-001..POL-007)
 ├── tests/
 │   └── test_copilot.py             # Offline pytest suite (dedup, RAG, schemas, guardrails, fallback)
 ├── requirements.txt
@@ -37,9 +75,9 @@ Engineered with a **production-grade AI pipeline architecture**:
 
 ---
 
-## 🚀 Quick Start
+## 🛠️ Run Locally
 
-### 1. Create Virtual Environment & Install Dependencies
+### 1. Install Dependencies
 ```bash
 python -m venv .venv
 # Windows PowerShell:
@@ -47,31 +85,30 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 2. Optional: Configure Gemini API Key
-Copy `.env.example` to `.env` and add your `GEMINI_API_KEY`.  
-**No API key?** The app automatically runs in **Zero-Key Offline Heuristic Mode** with full RAG policy grounding and guardrails.
-
-### 3. Launch the Streamlit Web Dashboard
+### 2. Launch the Dashboard
 Double-click `launch_dashboard.bat` on Windows, or run:
 ```bash
 streamlit run app.py
 ```
 
+### 3. Optional: Configure Gemini API Key
+Copy `.env.example` to `.env` and add `GEMINI_API_KEY`. Leave it blank to run in **Zero-Key Offline Heuristic Mode**.
+
 ---
 
-## 💻 Rich CLI Usage
+## 💻 Rich CLI & Automation
 
 ```bash
-# Analyze a built-in realistic cancellation scenario
+# Analyze a built-in cancellation scenario
 python cli.py analyze --sample TKT-1002
 
-# Analyze custom ticket text directly
+# Analyze custom ticket text
 python cli.py analyze --company "Acme Corp" --mrr 3200 --tier Enterprise --text "We are switching to Mixpanel unless you can match their annual quote."
 
-# Run async concurrent batch queue (10 tickets, 2 intentional duplicates)
+# Run async concurrent batch queue (10 tickets, 2 duplicates)
 python cli.py batch
 
-# View SQLite telemetry, churn driver breakdown & SHA-256 token savings
+# View SQLite KPIs, churn drivers & SHA-256 token savings
 python cli.py stats
 
 # Generate an executive Markdown retention digest
@@ -79,24 +116,14 @@ python cli.py digest --output exports/daily_digest.md
 
 # Export CRM-ready CSV or JSON
 python cli.py export --format csv --output exports/crm_retention.csv
-```
 
----
-
-## ⏰ Automated Queue Worker (APScheduler)
-
-Drop `.csv` or `.json` ticket queues into `data/queue_inbox/` and run:
-```bash
-# Run once immediately (with --demo to process sample queue if inbox is empty)
-python scheduler.py --once --demo --offline
-
-# Run continuously every 15 minutes
+# Run APScheduler background worker (polls data/queue_inbox/ for CSV/JSON drops)
 python scheduler.py --interval-minutes 15
 ```
 
 ---
 
-## 🧪 Running the Offline Test Suite
+## 🧪 Running Tests
 
 ```bash
 pytest -v
