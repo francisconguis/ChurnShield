@@ -1,4 +1,4 @@
-# 🛡️ ChurnShield — AI Retention & Churn Co-Pilot
+# 🛡️ ChurnShield - AI Retention & Churn Co-Pilot
 
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://churn-shield.streamlit.app/)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
