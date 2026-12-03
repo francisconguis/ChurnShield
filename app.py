@@ -54,8 +54,15 @@ st.markdown(
 
 
 @st.cache_resource
-def get_rag_engine() -> PolicyRAGEngine:
+def _get_default_rag_engine() -> PolicyRAGEngine:
     return PolicyRAGEngine()
+
+
+def get_rag_engine() -> PolicyRAGEngine:
+    custom = st.session_state.get("custom_rag_engine")
+    if isinstance(custom, PolicyRAGEngine):
+        return custom
+    return _get_default_rag_engine()
 
 
 def get_copilot(offline_mode: bool, api_key: str, model_name: str) -> RetentionCoPilot:
@@ -274,6 +281,94 @@ def main() -> None:
         )
         st.metric("Total MRR at Risk", f"${stats['total_mrr_at_risk']:,.0f}")
         st.metric("Escalations Flagged", stats["total_escalations"])
+
+        st.divider()
+        st.subheader("📂 Company Playbook & History")
+        st.caption(
+            "Upload your company's refund, discount, and downgrade policies "
+            "or import past ticket history so ChurnShield adapts to your business."
+        )
+
+        # 1. Custom Company Playbook Uploader (.md / .txt)
+        playbook_file = st.file_uploader(
+            "Import Company Playbook (.md, .txt)",
+            type=["md", "txt"],
+            key="sidebar_playbook_uploader",
+            help="Upload your retention handbook (refunds, discounts, downgrades, escalation rules).",
+        )
+        if playbook_file is not None:
+            file_sig = f"{playbook_file.name}:{playbook_file.size}"
+            if st.session_state.get("custom_playbook_sig") != file_sig:
+                try:
+                    raw_playbook = playbook_file.getvalue().decode("utf-8")
+                    custom_rag = PolicyRAGEngine.from_text(
+                        raw_playbook, source_name=playbook_file.name
+                    )
+                    st.session_state["custom_rag_engine"] = custom_rag
+                    st.session_state["custom_playbook_sig"] = file_sig
+                    st.toast(
+                        f"Loaded '{playbook_file.name}' ({len(custom_rag.chunks)} policy sections).",
+                        icon="📚",
+                    )
+                    st.rerun()
+                except Exception as exc:
+                    st.error(f"Could not parse playbook: {exc}")
+
+        active_rag = get_rag_engine()
+        if active_rag.is_custom:
+            st.success(f"📘 Custom: `{active_rag.source_name}` ({len(active_rag.chunks)} sections)")
+            if st.button("↩️ Revert to Default Playbook", use_container_width=True):
+                st.session_state.pop("custom_rag_engine", None)
+                st.session_state.pop("custom_playbook_sig", None)
+                st.toast("Reverted to default retention playbook.", icon="↩️")
+                st.rerun()
+        else:
+            st.caption(f"Active: Default Playbook ({len(active_rag.chunks)} sections)")
+
+        # 2. Import Company History (.json / .csv)
+        history_file = st.file_uploader(
+            "Import Company History (.json, .csv)",
+            type=["json", "csv"],
+            key="sidebar_history_uploader",
+            help="Import a ChurnShield JSON history backup or a CSV/JSON of past customer tickets.",
+        )
+        if history_file is not None and st.button(
+            "📥 Load History into ChurnShield", use_container_width=True
+        ):
+            try:
+                raw_hist = history_file.getvalue().decode("utf-8")
+                imported_direct = False
+                if history_file.name.lower().endswith(".json"):
+                    parsed_json = json.loads(raw_hist)
+                    if (
+                        isinstance(parsed_json, list)
+                        and parsed_json
+                        and isinstance(parsed_json[0], dict)
+                        and "analysis" in parsed_json[0]
+                        and "content_hash" in parsed_json[0]
+                    ):
+                        count = copilot.db.import_history_json(raw_hist)
+                        st.session_state["db_manually_reset"] = False
+                        st.toast(f"Imported {count} historical analyses into SQLite.", icon="📥")
+                        imported_direct = True
+
+                if not imported_direct:
+                    hist_tickets = parse_uploaded_tickets(history_file)
+                    summary = asyncio.run(
+                        copilot.analyze_batch_async(
+                            hist_tickets,
+                            source=f"history:{history_file.name}",
+                        )
+                    )
+                    st.session_state["db_manually_reset"] = False
+                    st.toast(
+                        f"Ingested {summary.newly_processed} new tickets "
+                        f"({summary.deduplicated_hits} duplicates skipped).",
+                        icon="📥",
+                    )
+                st.rerun()
+            except Exception as exc:
+                st.error(f"History import failed: {exc}")
 
         st.divider()
         if st.button("🗑️ Reset Local SQLite DB", use_container_width=True):

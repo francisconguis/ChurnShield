@@ -226,3 +226,53 @@ def test_async_batch_deduplicates_in_batch_and_across_runs(
     assert csv_file.exists() and csv_file.stat().st_size > 100
     exported_json = json.loads(json_file.read_text(encoding="utf-8"))
     assert len(exported_json) == 8
+
+
+# ---------------------------------------------------------------------------
+# 6. Custom Company Playbook & History Import
+# ---------------------------------------------------------------------------
+def test_custom_company_playbook_markdown_rag_and_copilot(tmp_path: Path) -> None:
+    custom_md = """# AcmeCorp Retention Handbook
+
+## Refund Policy
+We issue a full refund within 30 days of annual billing if the customer has fewer than 5 logins.
+
+## Downgrade & Discount Policy
+Customers on Growth may downgrade to our $29/mo Starter Lite plan or receive a 15% discount for 2 months.
+"""
+    custom_rag = PolicyRAGEngine.from_text(custom_md, source_name="acmecorp_policy.md")
+    assert custom_rag.is_custom is True
+    assert len(custom_rag.chunks) == 2
+
+    hits = custom_rag.retrieve("Can I downgrade my plan or get a discount?", top_k=1)
+    assert hits[0].policy_code == "CUSTOM-002"
+    assert "Downgrade" in hits[0].title
+
+    db = RetentionDatabase(tmp_path / "custom_co.db")
+    copilot = RetentionCoPilot(db=db, rag=custom_rag, api_key="", offline_mode=True)
+    ticket = TicketInput(
+        ticket_id="ACME-1",
+        customer_name="Sam",
+        company="ClientCo",
+        plan_tier="Growth",
+        mrr=400.0,
+        transcript="Budget is tight, do you have a downgrade option or small discount?",
+    )
+    res = copilot.analyze_ticket(ticket)
+    assert res.analysis.recommended_offers[0].policy_code == "CUSTOM-002"
+    assert "CUSTOM-002" in res.analysis.cited_policy_codes
+
+
+def test_import_history_json_roundtrip(
+    offline_copilot: RetentionCoPilot,
+    tmp_path: Path,
+) -> None:
+    sample = get_sample_tickets()[0]
+    offline_copilot.analyze_ticket(sample)
+    exported = offline_copilot.db.export_to_json(tmp_path / "backup.json")
+
+    fresh_db = RetentionDatabase(tmp_path / "restored.db")
+    imported_count = fresh_db.import_history_json(exported.read_text(encoding="utf-8"))
+    assert imported_count == 1
+    assert fresh_db.get_stats()["total_unique_tickets"] == 1
+

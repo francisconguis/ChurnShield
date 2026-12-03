@@ -369,6 +369,18 @@ class RetentionDatabase:
                 )
         return target
 
+    def import_history_json(self, raw_json: str) -> int:
+        """Import previously exported ChurnShield JSON analyses into SQLite."""
+        data = json.loads(raw_json)
+        if not isinstance(data, list):
+            raise ValueError("History JSON must be a list of RetentionAnalysisResult records.")
+        imported = 0
+        for item in data:
+            record = RetentionAnalysisResult.model_validate(item)
+            self.save_analysis(record)
+            imported += 1
+        return imported
+
     def clear_all(self) -> None:
         """Delete all stored records (primarily for testing or demo reset)."""
         with self._connect() as conn:

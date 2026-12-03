@@ -334,7 +334,12 @@ class RetentionCoPilot:
         from google.genai import types
 
         policy_context = self.rag.format_context_for_llm(chunks)
-        prompt = f"""You are a senior B2B SaaS Retention & Churn Co-Pilot for CloudPulse SaaS.
+        org_context = (
+            f"the company's custom retention playbook ({self.rag.source_name})"
+            if self.rag.is_custom
+            else "CloudPulse SaaS"
+        )
+        prompt = f"""You are a senior B2B SaaS Retention & Churn Co-Pilot grounded in {org_context}.
 Analyze the customer interaction below and return a strictly policy-compliant retention plan.
 
 ACCOUNT METADATA:
@@ -467,7 +472,10 @@ STRICT INSTRUCTIONS:
         pain_points = sentences[:3] if sentences else [ticket.transcript[:160]]
 
         # 5. Build RAG-grounded retention offers
-        offers = self._build_policy_offers(primary_driver, ticket, competitor_mentioned)
+        if self.rag.is_custom and chunks:
+            offers = self._build_custom_playbook_offers(chunks, ticket)
+        else:
+            offers = self._build_policy_offers(primary_driver, ticket, competitor_mentioned)
         cited_codes = list(
             dict.fromkeys(
                 [o.policy_code for o in offers]
@@ -478,9 +486,10 @@ STRICT INSTRUCTIONS:
         # 6. Generate empathetic rebuttal script & CRM summary
         primary_offer = offers[0]
         driver_label = primary_driver.replace("_", " ")
+        brand_ref = "our platform" if self.rag.is_custom else "CloudPulse"
         rebuttal = (
             f"Hi {ticket.customer_name}, thank you for sharing this candid feedback about "
-            f"{ticket.company}'s experience with CloudPulse. I completely understand your "
+            f"{ticket.company}'s experience with {brand_ref}. I completely understand your "
             f"concerns regarding {driver_label}, and we want to make this right immediately. "
             f"Under our retention policy ({primary_offer.policy_code}), I can offer you "
             f"{primary_offer.offer_title}: {primary_offer.details} "
@@ -522,6 +531,36 @@ STRICT INSTRUCTIONS:
             escalation_reason=None,
             cited_policy_codes=cited_codes,
         )
+
+    def _build_custom_playbook_offers(
+        self,
+        chunks: list[PolicyChunk],
+        ticket: TicketInput,
+    ) -> list[RetentionOffer]:
+        """Ground offers directly in the top retrieved chunks of a user-uploaded company playbook."""
+        offers: list[RetentionOffer] = []
+        for chunk in chunks[:2]:
+            # Clean markdown formatting for concise offer details
+            snippet = re.sub(r"[#*_`]+", "", chunk.content)
+            snippet = re.sub(r"\s+", " ", snippet).strip()
+            if len(snippet) > 220:
+                snippet = snippet[:217].rstrip() + "..."
+            pct_match = re.search(r"(\d{1,2})\s*%", chunk.content)
+            discount_pct = int(pct_match.group(1)) if pct_match else None
+            needs_approval = bool(
+                re.search(r"\b(approval|vp|manager|finance|director|escalat)\b", chunk.content, re.I)
+                or ticket.mrr >= HIGH_VALUE_MRR_THRESHOLD
+            )
+            offers.append(
+                RetentionOffer(
+                    offer_title=chunk.title,
+                    policy_code=chunk.policy_code,
+                    details=snippet,
+                    approval_required=needs_approval,
+                    max_discount_pct=discount_pct,
+                )
+            )
+        return offers
 
     def _build_policy_offers(
         self,
